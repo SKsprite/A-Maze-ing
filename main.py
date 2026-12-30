@@ -1,7 +1,7 @@
 from random import Random
 
-# Why does MazeGEn inherit from object?
-class MazeGen(object):
+
+class MazeGen():
     CARD: dict[str, int] = {
         "N": 0,
         "E": 1,
