@@ -1,4 +1,4 @@
-﻿
+
 Working together
 - git pull first
 - own branch then merge to main
@@ -30,6 +30,9 @@ Using Enum enables static type checking, vs string runtime error
 Index using y, x! But pass to clear wall using x, y
 
 
+Two ways to randomly pick a direction
+- Check which neighbours are valid, then give it a list of valid directions to choose from randomly
+- Randomly shuffle the list and pick the first valid direction 
 
 
 

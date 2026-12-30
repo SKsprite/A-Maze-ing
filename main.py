@@ -29,13 +29,17 @@ class MazeGen():
         "W": 3
     }
 
-    def __init__(self, rows: int, columns: int, seed: int=None) -> None:
+    def __init__(self, rows: int, columns: int, entry: tuple[int, int], 
+                 exit: tuple[int, int], seed: int=None) -> None:
         self._random: Random = Random(seed)  # How do these 2 lines of code work? Randomly supply a seed if none given, otherwise use the given seed? How do we use self.random in future?
         # if seed:
         #     self.random.seed(seed)  # Gemini says these 2 lines are redundant, KIV
         self._rows: int = rows
         self._columns: int = columns
         self._grid: list[list[int]] = [[15 for _ in range(columns)] for _ in range(rows)]
+        self._path_stack = []
+        self._entry = entry
+        self._exit = exit
 
     # Not checking for valid x, y values (data type)
     # Check entry and exit values too
@@ -46,21 +50,20 @@ class MazeGen():
         return True
 
     def clear_wall(self, x: int, y: int, dirn: Directions) -> bool:
-
         if not isinstance(dirn, Directions):
             return False
         adj_cell_coords: tuple[int, int] = dirn.find_adj_cell_coords(x, y)
         adj_x, adj_y = adj_cell_coords
         if (
             not self.cell_within_grid(x, y)
-            or not self.cell_within_grid(adj_x, adj_y)
+            or not self.cell_within_grid(adj_x, adj_y)  # overlaps with invalid dir 
         ):
             return False
         self._grid[y][x] &= ~(1 << dirn)
         self._grid[adj_y][adj_x] &= ~(1 << dirn.find_opp_dir())
         return True
 
-    def show(self):
+    def show(self) -> None:
         num: int = 0
         for row in range(self._rows):
             for col in range(self._columns):
@@ -68,17 +71,22 @@ class MazeGen():
                 print(f"{num}", end="")  # removed :X
             print() # why empty print statement?
 
+	def open_valid_adj_cell(self, x: int, y: int) -> tuple[int, int]:
+		all_dirns = [Directions.N, Directions.E, Directions.S, Directions.W]) # must I repeat the code here? 
+		
+		valid_dirns = [dirn for dirn in all_dirns 
+                       if self.cell_within_grid(
+                           dirn.find_adj_cell_coords(x, y)
+                           )]
+		
+		self.random.choice([Directions.N, Directions.E, Directions.S,
+                            Directions.W]))
+        
 
-c: str = ""
+	def create_maze(self) -> None:
+        
 
-# for i in range(ROWS):
-#     for j in range(COLUMNS):
-#         if not (i % (ROWS - 1) and j % (COLUMNS - 1)):
-#             c = "x"
-#         else:
-#             c = " "
-#         print(c, end="")
-#     print()
+
 
 def main() -> None:
     a: MazeGen = MazeGen(15, 15)
@@ -130,11 +138,19 @@ def main() -> None:
     
     a.show()
 
-# 0 1 2
-# 3 4 5
-# 6 7 8
 
-# check dirn, CARD
+# Visual output
+# c: str = ""
+# for i in range(ROWS):
+#     for j in range(COLUMNS):
+#         if not (i % (ROWS - 1) and j % (COLUMNS - 1)):
+#             c = "x"
+#         else:
+#             c = " "
+#         print(c, end="")
+#     print()
+
+
 
 if __name__ == "__main__":
      main()
