@@ -10,21 +10,28 @@ class MazeGen():
     }
 
     def __init__(self, rows: int, columns: int, seed: int=None) -> None:
-        self.random: Random = Random(seed)  # How do these 2 lines of code work? Randomly supply a seed if none given, otherwise use the given seed? How do we use self.random in future?
+        self._random: Random = Random(seed)  # How do these 2 lines of code work? Randomly supply a seed if none given, otherwise use the given seed? How do we use self.random in future?
         # if seed:
         #     self.random.seed(seed)  # Gemini says these 2 lines are redundant, KIV
-        self.rows: int = rows
-        self.columns: int = columns
-        self.grid: list[list[int]] = [[15 for _ in range(columns)] for _ in range(rows)]
+        self._rows: int = rows
+        self._columns: int = columns
+        self._grid: list[list[int]] = [[15 for _ in range(columns)] for _ in range(rows)]
 
+    # AI that it shouldn't be an instance method?
+    # Not checking for valid x, y values (data type)
+    # Check entry and exit values too
+    def cell_within_grid(self, x: int, y: int) -> bool:
+        if x < 0 or x >= self._columns or y < 0 or y >= self._rows:
+            return False
+        return True
 
-    def no_wall(self, row: int, col: int, dirn: str) -> bool:
+    def clear_wall(self, row: int, col: int, dirn: str) -> bool:
 
         if dirn not in self.CARD:
             return False
         bit: int = self.CARD[dirn]
 
-        self.grid[row][col] &= ~(1 << bit)
+        self._grid[row][col] &= ~(1 << bit)
 
         match dirn: # to look up how match works
             case "N":
@@ -40,15 +47,15 @@ class MazeGen():
                 col -= 1
                 dirn = "E"
 
-        bit = self.CARD[dirn] # why is this declared twice? to do opp dir? 
-        self.grid[row][col] &= ~(1 << bit)
+        bit = self.CARD[dirn] # why is this declared twice? to do opp dir? KIV streamlining in future
+        self._grid[row][col] &= ~(1 << bit)
         return True
 
     def show(self):
         num: int = 0
-        for row in range(self.rows):
-            for col in range(self.columns):
-                num = self.grid[row][col]  #index by col/row instead?
+        for row in range(self._rows):
+            for col in range(self._columns):
+                num = self._grid[row][col]  #index by col/row instead?
                 print(f"{num:X}", end="")
             print() # why empty print statement?
 
@@ -65,11 +72,17 @@ c: str = ""
 #     print()
 
 def main() -> None:
-	a: MazeGen = MazeGen(15, 15)
-	b: MazeGen = MazeGen(3, 3, 4)
+    a: MazeGen = MazeGen(15, 15)
+    b: MazeGen = MazeGen(3, 3, 4)
 
-	b.no_wall(1, 1, "W")
-	b.show()
+    b.clear_wall(1, 1, "W")
+    b.show()
+
+    # Check 'cell within grid' method
+    assert b.cell_within_grid(0, 0) == True
+    assert b.cell_within_grid(2, 2) == True
+    assert b.cell_within_grid(0, 10) == False
+    assert b.cell_within_grid(-1, 2) == False
 
 
 
