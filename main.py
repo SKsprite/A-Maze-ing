@@ -1,6 +1,22 @@
 from random import Random
+from enum import IntEnum
 
+class Directions(IntEnum):
+    N = 0
+    E = 1
+    S = 2
+    W = 3
 
+    def find_opp_dir(self) -> int: # does this return int?
+        return ((self.value + 2) % 4)
+
+    # def find_opp_cell(self, x: int, y: int) -> tuple[int, int]:
+    # offset
+    # north row -1
+    # east col + 1
+    # south row + 1
+    # west col - 1
+    
 class MazeGen():
     CARD: dict[str, int] = {
         "N": 0,
@@ -17,7 +33,6 @@ class MazeGen():
         self._columns: int = columns
         self._grid: list[list[int]] = [[15 for _ in range(columns)] for _ in range(rows)]
 
-    # AI that it shouldn't be an instance method?
     # Not checking for valid x, y values (data type)
     # Check entry and exit values too
     def cell_within_grid(self, x: int, y: int) -> bool:
@@ -25,11 +40,16 @@ class MazeGen():
             return False
         return True
 
-    def clear_wall(self, row: int, col: int, dirn: str) -> bool:
+    def clear_wall(self, col: int, row: int, dirn: str) -> bool:
 
         if dirn not in self.CARD:
             return False
+        if not self.cell_within_grid(col, row): # defensive programming, unlikely to happen
+            return False
         bit: int = self.CARD[dirn]
+
+        # must check that BOTH cells are inside before clearing walls
+        
 
         self._grid[row][col] &= ~(1 << bit)
 
@@ -84,6 +104,14 @@ def main() -> None:
     assert b.cell_within_grid(0, 10) == False
     assert b.cell_within_grid(-1, 2) == False
 
+    # Check 'clear cell' method fails for cells outside grid
+    assert b.clear_wall(10, 0, "N") == False
+
+    # Test 'find opp dir' method of Directions class
+    assert Directions.N.find_opp_dir() == Directions.S
+    assert Directions.E.find_opp_dir() == Directions.W
+    assert Directions.W.find_opp_dir() == Directions.E
+    assert Directions.S.find_opp_dir() == Directions.N
 
 # 0 1 2
 # 3 4 5
