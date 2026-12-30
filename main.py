@@ -10,37 +10,37 @@ class MazeGen():
     }
 
     def __init__(self, rows: int, columns: int, seed: int=None) -> None:
-        self.random: Random = Random(seed)  # How do these 2 lines of code work? Randomly supply a seed if none given, otherwise use the given seed?
-        if seed:
-            self.random.seed(seed)
+        self.random: Random = Random(seed)  # How do these 2 lines of code work? Randomly supply a seed if none given, otherwise use the given seed? How do we use self.random in future?
+        # if seed:
+        #     self.random.seed(seed)  # Gemini says these 2 lines are redundant, KIV
         self.rows: int = rows
         self.columns: int = columns
         self.grid: list[list[int]] = [[15 for _ in range(columns)] for _ in range(rows)]
 
 
-    def no_wall(self, row: int, col: int, dir: str) -> bool:
+    def no_wall(self, row: int, col: int, dirn: str) -> bool:
 
-        if dir not in self.CARD:
+        if dirn not in self.CARD:
             return False
-        bit: int = self.CARD[dir]
+        bit: int = self.CARD[dirn]
 
         self.grid[row][col] &= ~(1 << bit)
 
-        match dir: # to look up how match works
+        match dirn: # to look up how match works
             case "N":
                 row -= 1
-                dir = "S"
+                dirn = "S"
             case "E":
                 col += 1
-                dir = "W"
+                dirn = "W"
             case "S":
                 row += 1
-                dir = "N"
+                dirn = "N"
             case "W":
                 col -= 1
-                dir = "E"
+                dirn = "E"
 
-        bit = self.CARD[dir] # why is this declared twice? to do opp dir? 
+        bit = self.CARD[dirn] # why is this declared twice? to do opp dir? 
         self.grid[row][col] &= ~(1 << bit)
         return True
 
