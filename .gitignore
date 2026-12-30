@@ -1,0 +1,5 @@
+*.pdf
+*.mypy_cache
+*__pycache__
+*/*.tgz
+*/*.whl
