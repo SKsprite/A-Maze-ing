@@ -39,48 +39,33 @@ class MazeGen():
 
     # Not checking for valid x, y values (data type)
     # Check entry and exit values too
+    
     def cell_within_grid(self, x: int, y: int) -> bool:
         if x < 0 or x >= self._columns or y < 0 or y >= self._rows:
             return False
         return True
 
-    def clear_wall(self, col: int, row: int, dirn: str) -> bool:
+    def clear_wall(self, x: int, y: int, dirn: Directions) -> bool:
 
-        if dirn not in self.CARD:
+        if not isinstance(dirn, Directions):
             return False
-        if not self.cell_within_grid(col, row): # defensive programming, unlikely to happen
+        adj_cell_coords: tuple[int, int] = dirn.find_adj_cell_coords(x, y)
+        adj_x, adj_y = adj_cell_coords
+        if (
+            not self.cell_within_grid(x, y)
+            or not self.cell_within_grid(adj_x, adj_y)
+        ):
             return False
-        bit: int = self.CARD[dirn]
-
-        # must check that BOTH cells are inside before clearing walls
-        
-
-        self._grid[row][col] &= ~(1 << bit)
-
-        match dirn: # to look up how match works
-            case "N":
-                row -= 1
-                dirn = "S"
-            case "E":
-                col += 1
-                dirn = "W"
-            case "S":
-                row += 1
-                dirn = "N"
-            case "W":
-                col -= 1
-                dirn = "E"
-
-        bit = self.CARD[dirn] # why is this declared twice? to do opp dir? KIV streamlining in future
-        self._grid[row][col] &= ~(1 << bit)
+        self._grid[y][x] &= ~(1 << dirn)
+        self._grid[adj_y][adj_x] &= ~(1 << dirn.find_opp_dir())
         return True
 
     def show(self):
         num: int = 0
         for row in range(self._rows):
             for col in range(self._columns):
-                num = self._grid[row][col]  #index by col/row instead?
-                print(f"{num:X}", end="")
+                num = self._grid[row][col]
+                print(f"{num}", end="")  # removed :X
             print() # why empty print statement?
 
 
@@ -99,17 +84,11 @@ def main() -> None:
     a: MazeGen = MazeGen(15, 15)
     b: MazeGen = MazeGen(3, 3, 4)
 
-    b.clear_wall(1, 1, "W")
-    b.show()
-
     # Check 'cell within grid' method
     assert b.cell_within_grid(0, 0) == True
     assert b.cell_within_grid(2, 2) == True
     assert b.cell_within_grid(0, 10) == False
     assert b.cell_within_grid(-1, 2) == False
-
-    # Check 'clear cell' method fails for cells outside grid
-    assert b.clear_wall(10, 0, "N") == False
 
     # Test 'find opp dir' method of Directions class
     assert Directions.N.find_opp_dir() == Directions.S
@@ -123,10 +102,39 @@ def main() -> None:
     assert Directions.W.find_adj_cell_coords(1, 1) == (0, 1)
     assert Directions.S.find_adj_cell_coords(1, 1) == (1, 2)
 
+    # Check 'clear cell' method fails for cells outside grid
+    # Check both starting cell, adj cell outside grid
+    # PRint grid to visually check no cells changed - KIV using a for loop and assert
+    assert b.clear_wall(10, 0, Directions.N) == False
+    assert b.clear_wall(0, 0, Directions.W) == False
+    b.show()
+    
+    # Check that it works for valid inputs and clears both cells' correct walls. Test each dir
+    # Print grid to visually check no other cells changed
+    b.clear_wall(1, 1, Directions.E)
+    assert b._grid[1][1] == 13
+    assert b._grid[1][2] == 7
+    b.show()
+    
+    a.clear_wall(14, 14, Directions.W)
+    assert a._grid[14][14] == 7
+    assert a._grid[14][13] == 13
+    
+    assert a.clear_wall(13, 14, Directions.N) == True
+    assert a._grid[14][13] == 12
+    assert a._grid[13][13] == 11
+
+    assert a.clear_wall(13, 12, Directions.S) == True
+    assert a._grid[12][13] == 11
+    assert a._grid[13][13] == 10
+    
+    a.show()
+
 # 0 1 2
 # 3 4 5
 # 6 7 8
 
+# check dirn, CARD
 
 if __name__ == "__main__":
      main()

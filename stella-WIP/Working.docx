@@ -26,7 +26,8 @@ To create an enum, create a class that inherits from Enum. Suggest that enum mem
 print(f"{num:04b}")
 
 Enum self.name, self.value
-
+Using Enum enables static type checking, vs string runtime error  
+Index using y, x! But pass to clear wall using x, y
 
 
 
