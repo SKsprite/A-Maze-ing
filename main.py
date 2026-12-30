@@ -7,15 +7,19 @@ class Directions(IntEnum):
     S = 2
     W = 3
 
-    def find_opp_dir(self) -> int: # does this return int?
+    def find_opp_dir(self) -> "Directions": # fw ref
         return ((self.value + 2) % 4)
 
-    # def find_opp_cell(self, x: int, y: int) -> tuple[int, int]:
-    # offset
-    # north row -1
-    # east col + 1
-    # south row + 1
-    # west col - 1
+    def find_adj_cell_coords(self, x: int, y: int) -> tuple[int, int]:
+        if self == Directions.N:
+            return x, y - 1
+        elif self == Directions.E:
+            return x + 1, y
+        elif self == Directions.S:
+            return x, y + 1
+        elif self == Directions.W:
+            return x - 1, y
+
     
 class MazeGen():
     CARD: dict[str, int] = {
@@ -112,6 +116,12 @@ def main() -> None:
     assert Directions.E.find_opp_dir() == Directions.W
     assert Directions.W.find_opp_dir() == Directions.E
     assert Directions.S.find_opp_dir() == Directions.N
+
+    # Test 'find adj cell coords' method
+    assert Directions.N.find_adj_cell_coords(1, 1) == (1, 0)
+    assert Directions.E.find_adj_cell_coords(1, 1) == (2, 1)
+    assert Directions.W.find_adj_cell_coords(1, 1) == (0, 1)
+    assert Directions.S.find_adj_cell_coords(1, 1) == (1, 2)
 
 # 0 1 2
 # 3 4 5

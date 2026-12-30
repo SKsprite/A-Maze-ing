@@ -25,6 +25,10 @@ To create an enum, create a class that inherits from Enum. Suggest that enum mem
 
 print(f"{num:04b}")
 
+Enum self.name, self.value
+
+
+
 
 Stanley’s earlier breakdown
 - Parsing config file
@@ -69,3 +73,6 @@ Documentation
 - Document inside the maze generation module the 3 bullet points on subject page 14
 - LICENSE.md file
 - README.md file
+
+
+
