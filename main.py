@@ -1,14 +1,5 @@
 from random import Random
 
-# Why is this defined twice? Inside and outside the class
-
-CARD: dict[str, int] = {
-    "N": 0,
-    "E": 1,
-    "S": 2,
-    "W": 3
-}
-
 # Why does MazeGEn inherit from object?
 class MazeGen(object):
     CARD: dict[str, int] = {
