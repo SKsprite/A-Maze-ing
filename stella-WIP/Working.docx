@@ -35,6 +35,10 @@ Two ways to randomly pick a direction
 - Randomly shuffle the list and pick the first valid direction 
 
 
+Two appends, in one place - two lines is good. Rather than put them in 'collections' and for loop over it
+Make visited a set for easier lookups. Much faster. Avoids needing to scan the list before adding. 
+
+
 
 Stanley’s earlier breakdown
 - Parsing config file

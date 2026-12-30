@@ -37,14 +37,16 @@ class MazeGen():
         self._rows: int = rows
         self._columns: int = columns
         self._grid: list[list[int]] = [[15 for _ in range(columns)] for _ in range(rows)]
-        self._path_stack = []
-        self._entry = entry
-        self._exit = exit
+        self._path: list[tuple[int, int]] = []
+        self._visited: set[tuple[int, int]] = set()
+        # self._entry = entry
+        # self._exit = exit
 
     # Not checking for valid x, y values (data type)
     # Check entry and exit values too
     
-    def cell_within_grid(self, x: int, y: int) -> bool:
+    def cell_within_grid(self, coords: tuple[int, int]) -> bool:
+        x, y = coords  # is this how to do unpacking?
         if x < 0 or x >= self._columns or y < 0 or y >= self._rows:
             return False
         return True
@@ -55,8 +57,8 @@ class MazeGen():
         adj_cell_coords: tuple[int, int] = dirn.find_adj_cell_coords(x, y)
         adj_x, adj_y = adj_cell_coords
         if (
-            not self.cell_within_grid(x, y)
-            or not self.cell_within_grid(adj_x, adj_y)  # overlaps with invalid dir 
+            not self.cell_within_grid((x, y))
+            or not self.cell_within_grid((adj_x, adj_y))  # overlaps with invalid dir 
         ):
             return False
         self._grid[y][x] &= ~(1 << dirn)
@@ -71,32 +73,47 @@ class MazeGen():
                 print(f"{num}", end="")  # removed :X
             print() # why empty print statement?
 
-	def open_valid_adj_cell(self, x: int, y: int) -> tuple[int, int]:
-		all_dirns = [Directions.N, Directions.E, Directions.S, Directions.W]) # must I repeat the code here? 
-		
-		valid_dirns = [dirn for dirn in all_dirns 
+    def open_valid_adj_cell(self, x: int, y: int) -> tuple[int, int]: # KIV return value
+        valid_dirns = [dirn for dirn in Directions
                        if self.cell_within_grid(
                            dirn.find_adj_cell_coords(x, y)
                            )]
-		
-		self.random.choice([Directions.N, Directions.E, Directions.S,
-                            Directions.W]))
+        clear_wall(x, y, self.random.choice(valid_dirns))
+        
+    def find_valid_adj_cells(
+            self, coords: tuple[int, int]
+            ) -> list[tuple[int, int]]:
         
 
-	def create_maze(self) -> None:
-        
-
-
+    def create_maze(self) -> None:
+        self._visited.add(self._entry)
+        self._path.append(self._entry)
+        while self._path:
+            pass
+            # Find valid neighbours. dirns? coords? Start from the top
+            # if there are any
+                # self.random.choice # set? list?
+                # self._path.append #chosen cell
+                # self._visited.add # chosen cell
+                # clear cell wall of curr plus dirn. How do I gen the dirn? 
+            # else
+            # pop
 
 def main() -> None:
     a: MazeGen = MazeGen(15, 15)
     b: MazeGen = MazeGen(3, 3, 4)
 
+    # Check IDing of valid directions. Visual check - works
+    # Middle cell, corner cell
+    # assert a.open_valid_adj_cell(0, 0) == [Directions.E, Directions.S]
+    # assert a.open_valid_adj_cell(1, 1) == [Directions.N, Directions.E, Directions.S, Directions.W]
+
     # Check 'cell within grid' method
-    assert b.cell_within_grid(0, 0) == True
-    assert b.cell_within_grid(2, 2) == True
-    assert b.cell_within_grid(0, 10) == False
-    assert b.cell_within_grid(-1, 2) == False
+    # Changed to take a tuple
+    # assert b.cell_within_grid(0, 0) == True
+    # assert b.cell_within_grid(2, 2) == True
+    # assert b.cell_within_grid(0, 10) == False
+    # assert b.cell_within_grid(-1, 2) == False
 
     # Test 'find opp dir' method of Directions class
     assert Directions.N.find_opp_dir() == Directions.S
@@ -138,6 +155,8 @@ def main() -> None:
     
     a.show()
 
+
+# Review code to use tuples rather than int pairs
 
 # Visual output
 # c: str = ""
