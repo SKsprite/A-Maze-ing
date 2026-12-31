@@ -38,6 +38,18 @@ Two ways to randomly pick a direction
 Two appends, in one place - two lines is good. Rather than put them in 'collections' and for loop over it
 Make visited a set for easier lookups. Much faster. Avoids needing to scan the list before adding. 3
 
+pop(), not pop[]. Since it hadn't crashed with TypeError, it means error happened before! 
+not checking if dirt already visited means it bounces forever
+
+'42' pattern
+- What if entry/exit is inside '42'? Print error and stop maze generation
+- Instead of adding to 'visited', add to a 'pattern' one so that you can still tell
+- Define cells as offset instead of hardcoding...how?
+- Be consistent in how you handle odd no of cells in diff
+
+- Python / does true division, returns float even for dividing ints. // floor division rounds down towards -ve infinity, so -3 // 2 = -2. Returns int unless float is used
+- Update 'visited' instead of having find valid dir check two things. More efficient 
+
 
 Design choices
 - Directions is IntEnum instead of dict[str: int] to allow static type checking

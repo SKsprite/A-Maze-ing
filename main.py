@@ -1,5 +1,6 @@
 from random import Random
 from enum import IntEnum
+from math import floor
 
 class Directions(IntEnum):
     N = 0
@@ -30,7 +31,7 @@ class MazeGen():
         "W": 3
     }
 
-    def __init__(self, rows: int, columns: int, entry: tuple[int, int], 
+    def __init__(self, columns: int, rows: int, entry: tuple[int, int], 
                  exit: tuple[int, int], seed: int=None) -> None:
         self._random: Random = Random(seed)  # How do these 2 lines of code work? Randomly supply a seed if none given, otherwise use the given seed? How do we use self.random in future?
         # if seed:
@@ -42,6 +43,7 @@ class MazeGen():
         self._visited: set[tuple[int, int]] = set()
         self._entry = entry
         self._exit = exit
+        self._42_pattern = []
 
     # Not checking for valid x, y values (data type)
     # Check entry and exit values too
@@ -116,17 +118,116 @@ class MazeGen():
             self._visited.add(adj_cell)
             self._path.append(adj_cell)
 
+    def add_42_stamp(self) -> None:
+        pattern_width = 7
+        pattern_height = 5
+        if self._columns < pattern_width or self._rows < pattern_height:
+            raise ValueError("Maze too small to create '42' pattern")  # kiv error type
+
+        # Need to check for clash w entry or exit
+
+        # Code the offsets from top left corner
+        PATTERN_42 = [
+            (0, 0),
+            (0, 1),
+            (0, 2), (1, 2), (2, 2),
+                            (2, 3),
+                            (2, 4),
+            (4, 0), (5, 0), (6, 0),
+                            (6, 1),
+            (4, 2), (5, 2), (6, 2),
+            (4, 3),
+            (4, 4), (5, 4), (6, 4),
+            ]
+        
+        # Translate into actual maze size, incl odd-number diffs. Align left and up
+        width_offset: int = floor((self._columns - pattern_width) / 2)
+        height_offset: int = floor((self._rows - pattern_height) / 2)
+        for x, y in PATTERN_42:
+            pattern_cell_coords: tuple[int, int] = (
+                x + width_offset,
+                y + height_offset
+            )
+            self._42_pattern.append(pattern_cell_coords)
+            self._visited.add(pattern_cell_coords)
+
+        # Need to modify my 'create maze' code also to skip 42 pattern - done
+        # Caller must handle potential ValueError
+
+
+
+
 
 def main() -> None:
     a: MazeGen = MazeGen(15, 15, (0, 0), (0, 1))
     b: MazeGen = MazeGen(3, 3, (0, 0), (0, 1))
 
-    # a.create_maze()
-    # a.show()
-
+    # Maze gen goes to all cells, no more closed
     b.create_maze()
     assert sum(1 for row in b._grid for cell in row if cell == 15) == 0
-    b.show()
+
+    # Test valid 42 stamp
+    a.add_42_stamp()
+    a.create_maze()
+    print_maze(a._grid)
+
+    # Test correct offset on odd no - visually checked, correct
+    c = MazeGen(8, 6, (0, 0), (0, 1))
+    c.add_42_stamp()
+    c.create_maze()
+    print_maze(c._grid)
+
+    # Check 42 stamp on too-small maze
+
+    # Entry/exit clash
+
+
+# AI fx for testing only
+def print_maze(
+    grid: list[list[int]],
+    entry: tuple[int, int] | None = None,
+    exit_pos: tuple[int, int] | None = None,
+) -> None:
+    """Print an ASCII representation of a maze grid to the terminal."""
+    rows: int = len(grid)
+    cols: int = len(grid[0]) if rows else 0
+
+    for y in range(rows):
+        # 1. Print top (North) walls for this row
+        top_line: list[str] = []
+        for x in range(cols):
+            has_north = bool(grid[y][x] & (1 << 0))  # N = bit 0
+            top_line.append("+---" if has_north else "+   ")
+        print("".join(top_line) + "+")
+
+        # 2. Print West walls and cell interiors (with E/X/42 markers)
+        mid_line: list[str] = []
+        for x in range(cols):
+            cell = grid[y][x]
+            has_west = bool(cell & (1 << 3))  # W = bit 3
+            wall = "|" if has_west else " "
+
+            if (x, y) == entry:
+                interior = " E "
+            elif (x, y) == exit_pos:
+                interior = " X "
+            elif cell == 15:  # All 4 walls closed (0xF -> '42' pattern)
+                interior = "###"
+            else:
+                interior = "   "
+
+            mid_line.append(wall + interior)
+
+        # Close the far-right (East) border of the row
+        last_has_east = bool(grid[y][cols - 1] & (1 << 1))  # E = bit 1
+        print("".join(mid_line) + ("|" if last_has_east else " "))
+
+    # 3. Print bottom (South) border of the final row
+    bottom_line: list[str] = []
+    for x in range(cols):
+        has_south = bool(grid[rows - 1][x] & (1 << 2))  # S = bit 2
+        bottom_line.append("+---" if has_south else "+   ")
+    print("".join(bottom_line) + "+")
 
 
 # Review code to use tuples rather than int pairs
