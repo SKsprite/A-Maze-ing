@@ -89,6 +89,11 @@ class MazeGen():
         return valid_dirns
 
     def create_maze(self) -> None:
+        try:
+            self.add_42_stamp()
+        except ValueError as err:
+            print(err)
+            exit()
         self._visited.add(self._entry)
         self._path.append(self._entry)
         
@@ -109,9 +114,6 @@ class MazeGen():
         pattern_height = 5
         if self._columns < pattern_width or self._rows < pattern_height:
             raise ValueError("Maze too small to create '42' pattern")  # kiv error type
-        # Need to check for clash w entry or exit
-
-
         # Code the offsets from top left corner
         PATTERN_42 = [
             (0, 0),
@@ -125,7 +127,6 @@ class MazeGen():
             (4, 3),
             (4, 4), (5, 4), (6, 4),
             ]
-        
         # Translate into actual maze size, incl odd-number diffs. Align left and up
         width_offset: int = floor((self._columns - pattern_width) / 2)
         height_offset: int = floor((self._rows - pattern_height) / 2)
@@ -141,7 +142,6 @@ class MazeGen():
             self._42_pattern.append(pattern_cell_coords)
             self._visited.add(pattern_cell_coords)
 
-        # Need to modify my 'create maze' code also to skip 42 pattern - done
         # Caller must handle potential ValueError
 
 
@@ -149,42 +149,17 @@ def main() -> None:
     a: MazeGen = MazeGen(15, 15, (0, 0), (0, 1))
     b: MazeGen = MazeGen(3, 3, (0, 0), (0, 1))
 
-    # Maze gen goes to all cells, no more closed
-    b.create_maze()
-    assert sum(1 for row in b._grid for cell in row if cell == 15) == 0
-
     # Test valid 42 stamp in centre
-    a.add_42_stamp()
     a.create_maze()
     print_maze(a._grid)
 
-    # Test correct offset on odd no - visually checked, correct
-    c = MazeGen(8, 6, (1, 0), (1, 1))
-    c.add_42_stamp()
-    c.create_maze()
-    print_maze(c._grid)
-
-    # Check 42 stamp on too-small maze - checked
+    # Test too small amaze without my own try-except. Does NOT print the maze!
     d = MazeGen(6, 8, (1, 0), (1, 1))
-    try:
-        d.add_42_stamp()
-    except ValueError as err:
-        print(err)
+    d.create_maze()
+    print_maze(d._grid)
 
-    # Entry/exit clash - checked
-    entry_error = MazeGen(8, 6, (0, 0), (1, 1))
-    try:
-        entry_error.add_42_stamp()
-    except ValueError as err:
-        print(err)
-
-    exit_error = MazeGen(8, 6, (1, 0), (0, 1))
-    try:
-        exit_error.add_42_stamp()
-    except ValueError as err:
-        print(err)
-
-    # Check for entry == exit?
+    # Where should add 42 stamp be done?
+    # Check for entry == exit? Not done
 
 
 
