@@ -10,7 +10,8 @@ class Directions(IntEnum):
     def find_opp_dir(self) -> "Directions": # fw ref
         return ((self.value + 2) % 4)
 
-    def find_adj_cell_coords(self, x: int, y: int) -> tuple[int, int]:
+    def find_adj_cell_coords(self, coords: tuple[int, int]) -> tuple[int, int]:
+        x, y = coords
         if self == Directions.N:
             return x, y - 1
         elif self == Directions.E:
@@ -51,16 +52,17 @@ class MazeGen():
             return False
         return True
 
-    def clear_wall(self, x: int, y: int, dirn: Directions) -> bool:
+    def clear_wall(self, coords: tuple[int, int], dirn: Directions) -> bool:
         if not isinstance(dirn, Directions):
             return False
-        adj_cell_coords: tuple[int, int] = dirn.find_adj_cell_coords(x, y)
-        adj_x, adj_y = adj_cell_coords
+        adj_cell_coords: tuple[int, int] = dirn.find_adj_cell_coords(coords)
         if (
-            not self.cell_within_grid((x, y))
-            or not self.cell_within_grid((adj_x, adj_y))  # overlaps with invalid dir 
+            not self.cell_within_grid(coords)
+            or not self.cell_within_grid((adj_cell_coords))  # overlaps with invalid dir 
         ):
             return False
+        x, y = coords
+        adj_x, adj_y = adj_cell_coords
         self._grid[y][x] &= ~(1 << dirn)
         self._grid[adj_y][adj_x] &= ~(1 << dirn.find_opp_dir())
         return True
@@ -73,35 +75,40 @@ class MazeGen():
                 print(f"{num}", end="")  # removed :X
             print() # why empty print statement?
 
-    def open_valid_adj_cell(self, x: int, y: int) -> tuple[int, int]: # KIV return value
+    # def open_valid_adj_cell(self, x: int, y: int) -> tuple[int, int]: # KIV return value
+    #     valid_dirns = [dirn for dirn in Directions
+    #                    if self.cell_within_grid(
+    #                        dirn.find_adj_cell_coords(x, y)
+    #                        )]
+    #     clear_wall(x, y, self.random.choice(valid_dirns))
+        
+    def find_valid_dir(self, coords: tuple[int, int]) -> list[Directions]:
         valid_dirns = [dirn for dirn in Directions
                        if self.cell_within_grid(
-                           dirn.find_adj_cell_coords(x, y)
+                           dirn.find_adj_cell_coords(coords)
                            )]
-        clear_wall(x, y, self.random.choice(valid_dirns))
-        
-    def find_valid_adj_cells(
-            self, coords: tuple[int, int]
-            ) -> list[tuple[int, int]]:
-        
+        return valid_dirns
 
     def create_maze(self) -> None:
         self._visited.add(self._entry)
         self._path.append(self._entry)
+        
         while self._path:
-            pass
-            # Find valid neighbours. dirns? coords? Start from the top
-            # if there are any
-                # self.random.choice # set? list?
-                # self._path.append #chosen cell
-                # self._visited.add # chosen cell
-                # clear cell wall of curr plus dirn. How do I gen the dirn? 
-            # else
-            # pop
+            curr_cell = self._path[-1]
+            valid_dirns: list[Directions] = self.find_valid_dir(curr_cell)
+            if not valid_dirns:
+                self._path.pop[-1]
+                continue
+            chosen_dir = self.random.choice(valid_dirns)
+            adj_cell = chosen_dir.find_adj_cell_coords(coords)
+            self.clear_wall(curr_cell, chosen_dir)
+            self._visited.add(adj_cell)
+            self._path.append(adj_cell)
+
 
 def main() -> None:
-    a: MazeGen = MazeGen(15, 15)
-    b: MazeGen = MazeGen(3, 3, 4)
+    a: MazeGen = MazeGen(15, 15, (0, 0), (0, 1))
+    b: MazeGen = MazeGen(3, 3, (0, 0), (0, 1))
 
     # Check IDing of valid directions. Visual check - works
     # Middle cell, corner cell
@@ -121,35 +128,35 @@ def main() -> None:
     assert Directions.W.find_opp_dir() == Directions.E
     assert Directions.S.find_opp_dir() == Directions.N
 
-    # Test 'find adj cell coords' method
-    assert Directions.N.find_adj_cell_coords(1, 1) == (1, 0)
-    assert Directions.E.find_adj_cell_coords(1, 1) == (2, 1)
-    assert Directions.W.find_adj_cell_coords(1, 1) == (0, 1)
-    assert Directions.S.find_adj_cell_coords(1, 1) == (1, 2)
+    # Test 'find adj cell coords' method - tests cell within grid
+    assert Directions.N.find_adj_cell_coords((1, 1)) == (1, 0)
+    assert Directions.E.find_adj_cell_coords((1, 1)) == (2, 1)
+    assert Directions.W.find_adj_cell_coords((1, 1)) == (0, 1)
+    assert Directions.S.find_adj_cell_coords((1, 1)) == (1, 2)
 
     # Check 'clear cell' method fails for cells outside grid
     # Check both starting cell, adj cell outside grid
     # PRint grid to visually check no cells changed - KIV using a for loop and assert
-    assert b.clear_wall(10, 0, Directions.N) == False
-    assert b.clear_wall(0, 0, Directions.W) == False
+    assert b.clear_wall((10, 0), Directions.N) == False
+    assert b.clear_wall((0, 0), Directions.W) == False
     b.show()
     
     # Check that it works for valid inputs and clears both cells' correct walls. Test each dir
     # Print grid to visually check no other cells changed
-    b.clear_wall(1, 1, Directions.E)
+    b.clear_wall((1, 1), Directions.E)
     assert b._grid[1][1] == 13
     assert b._grid[1][2] == 7
     b.show()
     
-    a.clear_wall(14, 14, Directions.W)
+    a.clear_wall((14, 14), Directions.W)
     assert a._grid[14][14] == 7
     assert a._grid[14][13] == 13
     
-    assert a.clear_wall(13, 14, Directions.N) == True
+    assert a.clear_wall((13, 14), Directions.N) == True
     assert a._grid[14][13] == 12
     assert a._grid[13][13] == 11
 
-    assert a.clear_wall(13, 12, Directions.S) == True
+    assert a.clear_wall((13, 12), Directions.S) == True
     assert a._grid[12][13] == 11
     assert a._grid[13][13] == 10
     

@@ -1,0 +1,100 @@
+
+Working together
+- git pull first
+- own branch then merge to main
+- comments to explain
+- must compile, at min
+
+Clean code, avoid repeating code
+
+Config file - create, read
+Output file
+GUI - ascii or MiniLibX
+User interactions, min 3
+Readme, license.md
+Evaluation, must build package again from sources
+
+
+Maze generation
+One hex = 4 binary digits. '1' means closed, '0' means open
+Starts with 1111
+Big vs little-endian only affects whether the LSB is stored at the higher or lower memory address
+
+Int Enum https://www.geeksforgeeks.org/python/enum-intenum-in-python/ 
+To create an enum, create a class that inherits from Enum. Suggest that enum members are in uppercase https://docs.python.org/3/howto/enum.html 
+
+print(f"{num:04b}")
+
+Enum self.name, self.value
+Using Enum enables static type checking, vs string runtime error  
+Index using y, x! But pass to clear wall using x, y
+
+
+Two ways to randomly pick a direction
+- Check which neighbours are valid, then give it a list of valid directions to choose from randomly
+- Randomly shuffle the list and pick the first valid direction 
+
+
+Two appends, in one place - two lines is good. Rather than put them in 'collections' and for loop over it
+Make visited a set for easier lookups. Much faster. Avoids needing to scan the list before adding. 3
+
+
+Design choices
+- Directions is IntEnum instead of dict[str: int] to allow static type checking
+- MazeGen._path uses deque instead of list for faster adding to the front compared to list.insert
+- 'find valid dir' outputs a dir rather than also the adj cell coords. Takes very little time to call adj cell coords again. More readable this way
+- Methods output and take tuples rather than int pairs since unpacking is quick and easy...
+
+
+
+
+
+
+
+
+Stanley’s earlier breakdown
+- Parsing config file
+- Maze creation algo
+- Maze solver (shortest path)
+- Formatting and output 
+
+Parsing config file
+- To return: the 6 mandatory values (e.g. as dictionary, list, tuple), to be passed to the maze generator algo
+- Must check for valid/invalid inputs (can consider Pydantic)
+  - Width and height > 0, type int only
+  - Entry and exit coordinates are inside the grid, type int only. (Remember ‘off by one’ – if width is 20, last valid width position is 19)
+  - Output file name must contain only valid characters, type str only
+  - ‘Perfect’ – type bool only. (KIV whether to accept type int – simplifies error handling to take only bool)
+
+- Create default config file
+- Must communicate re any additional keys we want to create
+
+Makefile
+
+Maze generation – Gemini
+
+Output 
+
+Find the shortest path
+- Gemini suggested using “breadth-first search” algorithm and implementing it using collections.deque
+
+
+Visual representation
+- Show the maze visually – either terminal ASCII or GUI using MiniLibX
+- Must be able to:
+  - Re-generate new maze and display
+  - Show/hide shortest path
+  - Change maze wall colours
+
+
+Making the code reusable
+- Create package and provide all elements needed to build it (subject pg 14)
+
+
+Documentation
+- Document inside the maze generation module the 3 bullet points on subject page 14
+- LICENSE.md file
+- README.md file
+
+
+
