@@ -75,23 +75,9 @@ class MazeGen():
             for col in range(self._columns):
                 num = self._grid[row][col]
                 print(f"{num}", end="")  # removed :X
-            print() # why empty print statement?
-
-    # def open_valid_adj_cell(self, x: int, y: int) -> tuple[int, int]: # KIV return value
-    #     valid_dirns = [dirn for dirn in Directions
-    #                    if self.cell_within_grid(
-    #                        dirn.find_adj_cell_coords(x, y)
-    #                        )]
-    #     clear_wall(x, y, self.random.choice(valid_dirns))
+            print()
         
     def find_valid_dir(self, coords: tuple[int, int]) -> list[Directions]:
-        # valid_dirns = [dirn for dirn in Directions
-        #                if (
-        #                    self.cell_within_grid(
-        #                    dirn.find_adj_cell_coords(coords)
-        #                    and 
-        #                    )
-        #                    )]
         valid_dirns = []
         for dirn in Directions:
             pot_adj_cell = dirn.find_adj_cell_coords(coords)
@@ -123,8 +109,8 @@ class MazeGen():
         pattern_height = 5
         if self._columns < pattern_width or self._rows < pattern_height:
             raise ValueError("Maze too small to create '42' pattern")  # kiv error type
-
         # Need to check for clash w entry or exit
+
 
         # Code the offsets from top left corner
         PATTERN_42 = [
@@ -148,14 +134,15 @@ class MazeGen():
                 x + width_offset,
                 y + height_offset
             )
+            if pattern_cell_coords == self._entry:
+                raise ValueError("Entry is inside '42' pattern") # No need to clear '42 pattern' or 'visited' because caller has to regen maze. KIV
+            if pattern_cell_coords == self._exit:
+                raise ValueError("Exit is inside '42' pattern")
             self._42_pattern.append(pattern_cell_coords)
             self._visited.add(pattern_cell_coords)
 
         # Need to modify my 'create maze' code also to skip 42 pattern - done
         # Caller must handle potential ValueError
-
-
-
 
 
 def main() -> None:
@@ -166,20 +153,39 @@ def main() -> None:
     b.create_maze()
     assert sum(1 for row in b._grid for cell in row if cell == 15) == 0
 
-    # Test valid 42 stamp
+    # Test valid 42 stamp in centre
     a.add_42_stamp()
     a.create_maze()
     print_maze(a._grid)
 
     # Test correct offset on odd no - visually checked, correct
-    c = MazeGen(8, 6, (0, 0), (0, 1))
+    c = MazeGen(8, 6, (1, 0), (1, 1))
     c.add_42_stamp()
     c.create_maze()
     print_maze(c._grid)
 
-    # Check 42 stamp on too-small maze
+    # Check 42 stamp on too-small maze - checked
+    d = MazeGen(6, 8, (1, 0), (1, 1))
+    try:
+        d.add_42_stamp()
+    except ValueError as err:
+        print(err)
 
-    # Entry/exit clash
+    # Entry/exit clash - checked
+    entry_error = MazeGen(8, 6, (0, 0), (1, 1))
+    try:
+        entry_error.add_42_stamp()
+    except ValueError as err:
+        print(err)
+
+    exit_error = MazeGen(8, 6, (1, 0), (0, 1))
+    try:
+        exit_error.add_42_stamp()
+    except ValueError as err:
+        print(err)
+
+    # Check for entry == exit?
+
 
 
 # AI fx for testing only

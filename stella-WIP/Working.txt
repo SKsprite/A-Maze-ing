@@ -49,6 +49,7 @@ not checking if dirt already visited means it bounces forever
 
 - Python / does true division, returns float even for dividing ints. // floor division rounds down towards -ve infinity, so -3 // 2 = -2. Returns int unless float is used
 - Update 'visited' instead of having find valid dir check two things. More efficient 
+- Comparing tuples using equality is safe. < > could raise TypeError if comparing str and int
 
 
 Design choices
