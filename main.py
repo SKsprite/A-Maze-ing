@@ -41,9 +41,9 @@ class MazeGen():
         self._grid: list[list[int]] = [[15 for _ in range(columns)] for _ in range(rows)]
         self._path: list[tuple[int, int]] = []
         self._visited: set[tuple[int, int]] = set()
-        self._entry = entry
-        self._exit = exit
-        self._42_pattern = []
+        self._entry: tuple[int, int] = entry
+        self._exit: tuple[int, int] = exit
+        self._42_pattern: list[tuple[int, int]] = []
 
     # Not checking for valid x, y values (data type)
     # Check entry and exit values too
