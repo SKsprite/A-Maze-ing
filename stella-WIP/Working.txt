@@ -77,12 +77,16 @@ Helper to check a single 3x3 grid
 - AI print fx needs coherent walls
 
 
+
+
 Design choices
 - Directions is IntEnum instead of dict[str: int] to allow static type checking
 - MazeGen._path uses deque instead of list for faster adding to the front compared to list.insert
 - 'find valid dir' outputs a dir rather than also the adj cell coords. Takes very little time to call adj cell coords again. More readable this way
 - Methods output and take tuples rather than int pairs since unpacking is quick and easy...
 
+To do
+- Docstrings
 
 
 

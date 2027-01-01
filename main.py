@@ -154,14 +154,15 @@ class MazeGen():
         # How do I first check that no 3x3 area is created?
         # Do a E and V check...? Prob no need
 
+
+        # Make it ignore the target wall
+        # Iterate over all grids
+
+    # Must I repeat the check for adj cell within grid? You already have the check within 'clear wall'
     def check_3x3_created(self, coords: tuple[int, int],
                           dirn: Directions) -> bool:
-        # Must I repeat the check for adj cell within grid? You already have the check within 'clear wall'
         adj_cell_coords: tuple[int, int] = dirn.find_adj_cell_coords(coords)
-
-        # Find which of the 2 cells is leftmost, which is higher. Simple comparing of coordinates
         nearer_top_left = min(coords, adj_cell_coords)
-        # Code offsets from the top and the leftmost cell, representing all 3x3 grids containing both cells. 6 combis
         if coords[0] == adj_cell_coords[0]:
             OFFSET_LIST = TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL
         else:
@@ -171,22 +172,34 @@ class MazeGen():
             [0, -1], [-1, -1],
             [0, -2], [-1, -2]
         ]
-        # x is -1 to 0, y is 0 to -2
         TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL = [
             [0, 0], [-1, 0], [-2, 0],
             [0, -1], [-1, -1], [-2, -1]
         ]
-        # count S and E walls. Do 'subtract', otherwise I have to split into which walls to check...
-        # Gemini suggests checking S and E separately
-        x, y = coords
-        # for offset_coords in OFFSET_LIST: # each grid
-        #     self._check_3x3_grid(coords, offset_coords)
+        # x is -1 to 0, y is 0 to -2
+        cell_w_wall_S_or_E = coords
+        if dirn is Directions.N or dirn is Directions.W:  # is, correct? Yes. ints like 0 or 1 could also satisfy
+            cell_w_wall_S_or_E = adj_cell_coords
+        for offset_coords in OFFSET_LIST: # each grid
+            if (
+                self._check_open_3x3_created(
+                    coords, offset_coords, cell_w_wall_S_or_E, dirn
+                    )
+            ) == True:
+                return True
+        return False
 
-    def _check_3x3_grid_created(
+    def _check_open_3x3_created(
             self,
             coords: tuple[int, int],
-            offset_coords: tuple[int, int]
+            offset_coords: tuple[int, int],
+            cell_w_wall_S_or_E: tuple[int, int],
+            dirn: Directions # how to pass this...? 
             ) -> bool:
+        """Check if clearing the target cell's wall in the specified direction
+        would create a 3x3 open area within a single 3x3 grid. The 3x3 grid is 
+        identified by its top left corner's coordinates, as calculated from the 
+        input parameters (target cell coordinates and offset coordinates)."""
         x, y = coords
         offset_x, offset_y = offset_coords
         grid_top_left: tuple[int, int] = x + offset_x, y + offset_y # does this packing work w arithmetic?
@@ -214,18 +227,6 @@ class MazeGen():
         return True
 
 
-        # for each grid
-            # for cells in target grid in first 2 cols
-            #     if (cell >> Directions.E & 1):  # will this detect last bit 1? Or must put & 1?
-            #         break # move to next grid, not next cell
-            # # for cells in target grid in first 2 rows
-            #     if (cell >> Directions.S & 1):
-            #         break
-            # how do I make this pretend that the target wall was knocked down? 
-                    
-        # If any part of the grid is out of bounds, skip checking the whole grid
-        # If you find any valid internal wall, stop checking grid and move on
-        # Adjust the 2 cells such that hypothetically the wall was knocked down
 
 
 
@@ -240,24 +241,24 @@ def main() -> None:
     # Test 'generate offset grid'. Top left cell starting, offset so that it's the bottom left cell. 
     # Visually checked below, correctly prints 9 coords
     # Test False for 'out of bounds' grid, False for grid with walls
-    assert a._check_3x3_grid_created((0, 0), (0, -2)) == False
-    assert a._check_3x3_grid_created((2, 2), (0, -2)) == False
+    assert a._check_open_3x3_created((0, 0), (0, -2)) == False
+    assert a._check_open_3x3_created((2, 2), (0, -2)) == False
 
     # Check true for empty maze
     empty_9 = MazeGen(3, 3, (0, 0), (0, 1), 25)
     empty_9._grid = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
     print_maze(empty_9._grid)
-    assert empty_9._check_3x3_grid_created((0, 0), (0, 0)) == True
+    assert empty_9._check_open_3x3_created((0, 0), (0, 0)) == True
 
     # Add external wall, doesn't change
     # Bottom left cell south wall, top right east wall
     empty_9._grid = [[0, 0, 2], [0, 0, 0], [4, 0, 0]]
-    assert empty_9._check_3x3_grid_created((0, 0), (0, 0)) == True
+    assert empty_9._check_open_3x3_created((0, 0), (0, 0)) == True
     print_maze(empty_9._grid)
 
     # Add internal wall, changes
     empty_9._grid = [[0, 0, 2], [0, 0, 0], [4, 2, 8]]
-    assert empty_9._check_3x3_grid_created((0, 0), (0, 0)) == False
+    assert empty_9._check_open_3x3_created((0, 0), (0, 0)) == False
     print_maze(empty_9._grid)
 
     # Test too small amaze without my own try-except. Does NOT print the maze!
