@@ -51,6 +51,25 @@ not checking if dirt already visited means it bounces forever
 - Update 'visited' instead of having find valid dir check two things. More efficient 
 - Comparing tuples using equality is safe. < > could raise TypeError if comparing str and int
 
+Make an imperfect maze
+- V = E + 1... For perfect. V is the number of reachable cells. E is the # of walls removed between adjacent cells.
+- My proposed method of calculation. V, the number of cells in 'visited' after subtracting the 42 pattern. E, keep a counter in 'clear wall'. This works if 'clear wall' runs successfully. Another method is to compute it directly from the finished grid. Check only the S and E directions to avoid double-counting. 
+- Imperfect maze... E = V - 1 is perfect. Min no of passages. How many extra passages do you have compared to a perfect maze? For 2 loops, need 2. >= 2
+
+- Knocking down 2 random walls creates 2 loops, but still has multiple dead ends. Better to remove all dead ends, and to do it by removing wall between adjacent dead ends
+- How to 'guarantee' no dead ends? May not even need to regenerate maze, just rerun the braid with a different shuffle
+
+- Should 3x3 run certain checks again? Either no, or put in third helper 
+
+Thinking through 3x3
+- Two horizontally-adjacent cells. Just check for row above and below, -1 and +2 of leftmost cell. Any completely blank cell...No, a particular cell can't be completely blank
+- Two vertically-adjacent cells. Specific centre cell can't be completely blank 
+- Cannot just check if middle cell is open, because it could still have 4 corners (+ shape), which is valid
+- Rethink. Create a fx that counts the # of S and E edges in a given range. (Can reuse for E/V checking if I want) Then I subtract the no of expected S and E edges. 
+- 6 ways a 2x1 block can fit into a 3x3 grid. 
+- Using min to compare two tuples
+- Pretend the wall is open instead of actually clearing it. Or create an optional parameter
+
 
 Design choices
 - Directions is IntEnum instead of dict[str: int] to allow static type checking

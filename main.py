@@ -144,6 +144,47 @@ class MazeGen():
 
         # Caller must handle potential ValueError
 
+    # Caller to check for flag
+    # Centre must be an open corridor? Knock down the corners first? 
+    # Locate the dead ends and knock down a wall, preferably towards another dead-end? 
+    def make_imperfect(self) -> None:
+        pass
+        # Find all dead-end cells in maze, shuffle
+        # Find all adjacent ones? Knock down that wall
+        # How do I first check that no 3x3 area is created?
+        # Do a E and V check...? Prob no need
+
+    def check_3x3_created(self, coords: tuple[int, int],
+                          dirn: Directions) -> bool:
+        # Must I repeat the check for adj cell within grid? You already have the check within 'clear wall'
+        adj_cell_coords: tuple[int, int] = dirn.find_adj_cell_coords(coords)
+
+        # Find which of the 2 cells is leftmost, which is higher. Simple comparing of coordinates
+        nearer_top_left = min(coords, adj_cell_coords)
+        # Code offsets from the top and the leftmost cell, representing all 3x3 grids containing both cells. 6 combis
+        if coords[0] == adj_cell_coords[0]:
+            OFFSET_LIST = TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL
+        else:
+            OFFSET_LIST = TOP_LEFT_OFFSETS_HORIZ_ADJ_CELL
+        TOP_LEFT_OFFSETS_HORIZ_ADJ_CELL = [
+            [0, 0], [-1, 0],
+            [0, -1], [-1, -1],
+            [0, -2], [-1, -2]
+        ]
+        TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL = [
+            [0, 0], [-1, 0], [-2, 0]
+            [0, -1], [-1, -1], [-2, -1]
+        ]
+
+
+        # Adjust the 2 cells such that hypothetically the wall was knocked down
+        # Check only internal walls? Cells to check E, cells to check S
+
+        # If any part of the grid is out of bounds, skip checking the whole grid
+        # If you find any valid internal wall, stop checking grid and move on
+        
+
+
 
 def main() -> None:
     a: MazeGen = MazeGen(15, 15, (0, 0), (0, 1))
