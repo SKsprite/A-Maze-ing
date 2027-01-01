@@ -40,6 +40,13 @@ def test_single_3x3():
     assert empty_9._check_open_3x3_created((0, 0), (0, 0), (1, 2), Directions.E) == True
     
 def test_all_3x3s():
+
+    # Create a maze with valid 3x3 grids in all directions
+    # 42 pattern...
+    mostly_empty = MazeGen(5, 5, (0, 0), (4, 4), 12)
+    mostly_empty._grid = [[0 for col in range(5)] for row in range(5)]
+    # assert sum([[1 for col in range(5) if ] for row in range(5)]) # check that there are 25 cells of 0 value each. By allocating a value of 1 to each 0-value, and summing?
+    # assert mostly_empty._grid.count(0) == 25
     
 
     # Goes through all the possible 3x3 grids

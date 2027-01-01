@@ -168,7 +168,6 @@ class MazeGen():
                           dirn: Directions) -> bool:
         """"""
         adj_cell_coords: tuple[int, int] = dirn.find_adj_cell_coords(coords)
-        nearer_top_left = min(coords, adj_cell_coords)
         if coords[0] == adj_cell_coords[0]:
             OFFSET_LIST = TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL
         else:
@@ -183,6 +182,7 @@ class MazeGen():
             [0, -1], [-1, -1], [-2, -1]
         ]
         # x is -1 to 0, y is 0 to -2
+        nearer_top_left = min(coords, adj_cell_coords)
         cell_w_wall_S_or_E = coords
         if dirn is Directions.N or dirn is Directions.W:  # is, correct? Yes. ints like 0 or 1 could also satisfy
             cell_w_wall_S_or_E = adj_cell_coords
@@ -203,9 +203,9 @@ class MazeGen():
             dirn: Directions
             ) -> bool:
         """Check if clearing the target cell's wall in the specified direction
-        would create a 3x3 open area within a single 3x3 grid. The 3x3 grid is 
-        identified by its top left corner's coordinates, as calculated from the 
-        input parameters (target cell coordinates and offset coordinates)."""
+        would create a 3x3 open area within a specified 3x3 grid. The 3x3 grid
+        is identified by its top left corner's coordinates, as calculated from 
+        the input parameters (target cell and offset coordinates)."""
         x, y = coords
         offset_x, offset_y = offset_coords
         grid_top_left: tuple[int, int] = x + offset_x, y + offset_y # does this packing work w arithmetic?
@@ -222,7 +222,7 @@ class MazeGen():
                 cell = self._grid[row][col]
                 if (
                     row < (grid_top_left[1] + 2)
-                    and (cell >> Directions.S & 1) #non-zero. cfm if htis works
+                    and (cell >> Directions.S & 1)
                     and not ((col, row) == cell_w_wall_S_or_E 
                              and dirn is Directions.S)
                 ):
