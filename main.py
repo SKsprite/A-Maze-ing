@@ -208,7 +208,7 @@ class MazeGen():
                     return False
                 if (
                     col < (grid_top_left[0] + 2)
-                    and (cell >> Directions.E & 1):
+                    and (cell >> Directions.E & 1)
                 ):
                     return False
         return True
@@ -230,19 +230,35 @@ class MazeGen():
 
 
 def main() -> None:
-    a: MazeGen = MazeGen(15, 15, (0, 0), (0, 1))
-    b: MazeGen = MazeGen(3, 3, (0, 0), (0, 1))
+    a: MazeGen = MazeGen(15, 15, (0, 0), (0, 1), 13)
+    b: MazeGen = MazeGen(3, 3, (0, 0), (0, 1), 25)
 
     # Test valid 42 stamp in centre
     a.create_maze()
     print_maze(a._grid)
 
-    # Test 'generate offset grid' is working. Top left cell starting,
-    # Offset so that it's the bottom left cell. 
+    # Test 'generate offset grid'. Top left cell starting, offset so that it's the bottom left cell. 
     # Visually checked below, correctly prints 9 coords
+    # Test False for 'out of bounds' grid, False for grid with walls
     assert a._check_3x3_grid_created((0, 0), (0, -2)) == False
-    a._check_3x3_grid_created((2, 2), (0, -2))
+    assert a._check_3x3_grid_created((2, 2), (0, -2)) == False
 
+    # Check true for empty maze
+    empty_9 = MazeGen(3, 3, (0, 0), (0, 1), 25)
+    empty_9._grid = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+    print_maze(empty_9._grid)
+    assert empty_9._check_3x3_grid_created((0, 0), (0, 0)) == True
+
+    # Add external wall, doesn't change
+    # Bottom left cell south wall, top right east wall
+    empty_9._grid = [[0, 0, 2], [0, 0, 0], [4, 0, 0]]
+    assert empty_9._check_3x3_grid_created((0, 0), (0, 0)) == True
+    print_maze(empty_9._grid)
+
+    # Add internal wall, changes
+    empty_9._grid = [[0, 0, 2], [0, 0, 0], [4, 2, 8]]
+    assert empty_9._check_3x3_grid_created((0, 0), (0, 0)) == False
+    print_maze(empty_9._grid)
 
     # Test too small amaze without my own try-except. Does NOT print the maze!
     d = MazeGen(6, 8, (1, 0), (1, 1))

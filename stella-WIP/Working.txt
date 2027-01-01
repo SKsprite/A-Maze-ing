@@ -70,8 +70,11 @@ Thinking through 3x3
 - Using min to compare two tuples
 - Pretend the wall is open instead of actually clearing it. Or create an optional parameter
 - My 'count internal walls' started with 3 for loops. Can be more efficient. Just check top left and bottom right, and check both S and E together
+
+Helper to check a single 3x3 grid
 - Gemini suggests making my helper smaller. Just check one grid at a time! 
 - Python's range excludes the final no
+- AI print fx needs coherent walls
 
 
 Design choices
