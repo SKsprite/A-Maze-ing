@@ -175,6 +175,11 @@ class MazeGen():
             [0, 0], [-1, 0], [-2, 0]
             [0, -1], [-1, -1], [-2, -1]
         ]
+        # count S and E walls. Do 'subtract', otherwise I have to split into which walls to check...
+        # Gemini suggests checking S and E separately
+        x, y = coords
+        for offset_x, offset_y in OFFSET_LIST:
+            x + offset_x, y + offset_y
 
 
         # Adjust the 2 cells such that hypothetically the wall was knocked down
