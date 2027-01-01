@@ -173,42 +173,54 @@ class MazeGen():
         ]
         # x is -1 to 0, y is 0 to -2
         TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL = [
-            [0, 0], [-1, 0], [-2, 0]
+            [0, 0], [-1, 0], [-2, 0],
             [0, -1], [-1, -1], [-2, -1]
         ]
         # count S and E walls. Do 'subtract', otherwise I have to split into which walls to check...
         # Gemini suggests checking S and E separately
         x, y = coords
-        for offset_x, offset_y in OFFSET_LIST: # each grid
-            grid_top_left: tuple[int, int] = x + offset_x, y + offset_y # does this packing work w arithmetic?
-            grid_bot_right: tuple[int, int] = (
-                grid_top_left[0] + 2, grid_top_left[1] + 2
-                )
-            if (
-                not self.cell_within_grid(grid_top_left) 
-                or not self.cell_within_grid(grid_bot_right)
-            ):
-                continue
-            for col in range(grid_top_left[0], grid_top_left[0] + 2): # must specify start pt!
-                for row in range(grid_top_left[1], grid_top_left[1] + 2):
-                    cell = self._grid[row][col] # shd be correct indexing
+        # for offset_coords in OFFSET_LIST: # each grid
+        #     self._check_3x3_grid(coords, offset_coords)
 
-                    if row < (grid_top_left[1] + 2):
-                        if (cell >> Directions.S & 1):
-                            break # but this goes to col checking, not next grid
-        
+    def _check_3x3_grid_created(
+            self,
+            coords: tuple[int, int],
+            offset_coords: tuple[int, int]
+            ) -> bool:
+        x, y = coords
+        offset_x, offset_y = offset_coords
+        grid_top_left: tuple[int, int] = x + offset_x, y + offset_y # does this packing work w arithmetic?
+        grid_bot_right: tuple[int, int] = (
+            grid_top_left[0] + 2, grid_top_left[1] + 2
+            )
+        if (
+            not self.cell_within_grid(grid_top_left) 
+            or not self.cell_within_grid(grid_bot_right)
+        ):
+            return False
+        for col in range(grid_top_left[0], grid_top_left[0] + 3): # must specify start pt!
+            for row in range(grid_top_left[1], grid_top_left[1] + 3):
+                cell = self._grid[row][col]
+                if (
+                    row < (grid_top_left[1] + 2)
+                    and (cell >> Directions.S & 1) #non-zero. cfm if htis works
+                ):
+                    return False
+                if (
+                    col < (grid_top_left[0] + 2)
+                    and (cell >> Directions.E & 1):
+                ):
+                    return False
+        return True
 
-        # Check only internal walls? Cells to check E, cells to check S
-        # Top 2 rows, check S. First 2 cols, check E
-        
 
         # for each grid
             # for cells in target grid in first 2 cols
-                if (cell >> Directions.E & 1):  # will this detect last bit 1? Or must put & 1?
-                    break # move to next grid, not next cell
-            # for cells in target grid in first 2 rows
-                if (cell >> Directions.S & 1):
-                    break
+            #     if (cell >> Directions.E & 1):  # will this detect last bit 1? Or must put & 1?
+            #         break # move to next grid, not next cell
+            # # for cells in target grid in first 2 rows
+            #     if (cell >> Directions.S & 1):
+            #         break
             # how do I make this pretend that the target wall was knocked down? 
                     
         # If any part of the grid is out of bounds, skip checking the whole grid
@@ -224,6 +236,13 @@ def main() -> None:
     # Test valid 42 stamp in centre
     a.create_maze()
     print_maze(a._grid)
+
+    # Test 'generate offset grid' is working. Top left cell starting,
+    # Offset so that it's the bottom left cell. 
+    # Visually checked below, correctly prints 9 coords
+    assert a._check_3x3_grid_created((0, 0), (0, -2)) == False
+    a._check_3x3_grid_created((2, 2), (0, -2))
+
 
     # Test too small amaze without my own try-except. Does NOT print the maze!
     d = MazeGen(6, 8, (1, 0), (1, 1))
