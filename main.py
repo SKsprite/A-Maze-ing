@@ -166,15 +166,15 @@ class MazeGen():
             OFFSET_LIST = TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL
         else:
             OFFSET_LIST = TOP_LEFT_OFFSETS_HORIZ_ADJ_CELL
-        TOP_LEFT_OFFSETS_HORIZ_ADJ_CELL = [
-            [0, 0], [-1, 0],
-            [0, -1], [-1, -1],
-            [0, -2], [-1, -2]
-        ]
-        TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL = [
-            [0, 0], [-1, 0], [-2, 0]
-            [0, -1], [-1, -1], [-2, -1]
-        ]
+        # TOP_LEFT_OFFSETS_HORIZ_ADJ_CELL = [
+        #     [0, 0], [-1, 0],
+        #     [0, -1], [-1, -1],
+        #     [0, -2], [-1, -2]
+        # ]
+        # TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL = [
+        #     [0, 0], [-1, 0], [-2, 0]
+        #     [0, -1], [-1, -1], [-2, -1]
+        # ]
         # count S and E walls. Do 'subtract', otherwise I have to split into which walls to check...
         # Gemini suggests checking S and E separately
         x, y = coords
@@ -182,12 +182,27 @@ class MazeGen():
             x + offset_x, y + offset_y
 
 
-        # Adjust the 2 cells such that hypothetically the wall was knocked down
-        # Check only internal walls? Cells to check E, cells to check S
+        
 
+        # Check only internal walls? Cells to check E, cells to check S
+        # Top 2 rows, check S. First 2 cols, check E
+        
+
+        # for each grid
+            internal_walls: int = 0
+            # for cells in target grid in first 2 cols
+                if (cell >> Directions.E & 1):  # will this detect last bit 1? Or must put & 1?
+                    internal_walls += 1
+                    break # move to next grid, not next cell
+            # for cells in target grid in first 2 rows
+                if (cell >> Directions.S & 1):
+                    internal_walls += 1
+                    break
+            # how do I make this pretend that the target wall was knocked down? 
+                    
         # If any part of the grid is out of bounds, skip checking the whole grid
         # If you find any valid internal wall, stop checking grid and move on
-        
+        # Adjust the 2 cells such that hypothetically the wall was knocked down
 
 
 
