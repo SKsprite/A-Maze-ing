@@ -75,7 +75,7 @@ Helper to check a single 3x3 grid
 - Gemini suggests making my helper smaller. Just check one grid at a time! 
 - Python's range excludes the final no
 - AI print fx needs coherent walls
-
+- Comparing a cell (int) against a tuple of coords, always False
 
 
 

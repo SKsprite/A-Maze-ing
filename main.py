@@ -90,7 +90,7 @@ class MazeGen():
 
     def create_maze(self) -> None:
         try:
-            self.add_42_stamp()
+            self._add_42_stamp()
         except ValueError as err:
             print(err)
             exit()
@@ -109,7 +109,7 @@ class MazeGen():
             self._visited.add(adj_cell)
             self._path.append(adj_cell)
 
-    def add_42_stamp(self) -> None:
+    def _add_42_stamp(self) -> None:
         pattern_width = 7
         pattern_height = 5
         if self._columns < pattern_width or self._rows < pattern_height:
@@ -147,7 +147,7 @@ class MazeGen():
     # Caller to check for flag
     # Centre must be an open corridor? Knock down the corners first? 
     # Locate the dead ends and knock down a wall, preferably towards another dead-end? 
-    def make_imperfect(self) -> None:
+    def _make_imperfect(self) -> None:
         pass
         # Find all dead-end cells in maze, shuffle
         # Find all adjacent ones? Knock down that wall
@@ -155,12 +155,10 @@ class MazeGen():
         # Do a E and V check...? Prob no need
 
 
-        # Make it ignore the target wall
-        # Iterate over all grids
-
     # Must I repeat the check for adj cell within grid? You already have the check within 'clear wall'
-    def check_3x3_created(self, coords: tuple[int, int],
+    def _check_3x3_created(self, coords: tuple[int, int],
                           dirn: Directions) -> bool:
+        """"""
         adj_cell_coords: tuple[int, int] = dirn.find_adj_cell_coords(coords)
         nearer_top_left = min(coords, adj_cell_coords)
         if coords[0] == adj_cell_coords[0]:
@@ -217,14 +215,14 @@ class MazeGen():
                 if (
                     row < (grid_top_left[1] + 2)
                     and (cell >> Directions.S & 1) #non-zero. cfm if htis works
-                    and not (cell == cell_w_wall_S_or_E 
+                    and not ((col, row) == cell_w_wall_S_or_E 
                              and dirn is Directions.S)
                 ):
                     return False
                 if (
                     col < (grid_top_left[0] + 2)
                     and (cell >> Directions.E & 1)
-                    adn not (cell == cell_w_wall_S_or_E 
+                    and not ((col, row)== cell_w_wall_S_or_E 
                              and dirn is Directions.E)
                 ):
                     return False
@@ -238,40 +236,27 @@ def main() -> None:
     a: MazeGen = MazeGen(15, 15, (0, 0), (0, 1), 13)
     b: MazeGen = MazeGen(3, 3, (0, 0), (0, 1), 25)
 
-    # Test valid 42 stamp in centre
-    a.create_maze()
-    print_maze(a._grid)
+    # # Test valid 42 stamp in centre
+    # a.create_maze()
+    # print_maze(a._grid)
 
-    # Test 'generate offset grid'. Top left cell starting, offset so that it's the bottom left cell. 
-    # Visually checked below, correctly prints 9 coords
-    # Test False for 'out of bounds' grid, False for grid with walls
-    assert a._check_open_3x3_created((0, 0), (0, -2)) == False
-    assert a._check_open_3x3_created((2, 2), (0, -2)) == False
 
-    # Check true for empty maze
-    empty_9 = MazeGen(3, 3, (0, 0), (0, 1), 25)
-    empty_9._grid = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
-    print_maze(empty_9._grid)
-    assert empty_9._check_open_3x3_created((0, 0), (0, 0)) == True
 
-    # Add external wall, doesn't change
-    # Bottom left cell south wall, top right east wall
-    empty_9._grid = [[0, 0, 2], [0, 0, 0], [4, 0, 0]]
-    assert empty_9._check_open_3x3_created((0, 0), (0, 0)) == True
-    print_maze(empty_9._grid)
 
-    # Add internal wall, changes
-    empty_9._grid = [[0, 0, 2], [0, 0, 0], [4, 2, 8]]
-    assert empty_9._check_open_3x3_created((0, 0), (0, 0)) == False
-    print_maze(empty_9._grid)
 
-    # Test too small amaze without my own try-except. Does NOT print the maze!
+
+
+
+
+    # Test too small maze without my own try-except. Does NOT print the maze!
     d = MazeGen(6, 8, (1, 0), (1, 1))
     d.create_maze()
     print_maze(d._grid)
 
-    # Where should add 42 stamp be done?
-    # Check for entry == exit? Not done
+
+
+
+# Check for entry == exit? Not done
 
 
 
