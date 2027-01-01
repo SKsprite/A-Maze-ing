@@ -166,22 +166,36 @@ class MazeGen():
             OFFSET_LIST = TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL
         else:
             OFFSET_LIST = TOP_LEFT_OFFSETS_HORIZ_ADJ_CELL
-        # TOP_LEFT_OFFSETS_HORIZ_ADJ_CELL = [
-        #     [0, 0], [-1, 0],
-        #     [0, -1], [-1, -1],
-        #     [0, -2], [-1, -2]
-        # ]
-        # TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL = [
-        #     [0, 0], [-1, 0], [-2, 0]
-        #     [0, -1], [-1, -1], [-2, -1]
-        # ]
+        TOP_LEFT_OFFSETS_HORIZ_ADJ_CELL = [
+            [0, 0], [-1, 0],
+            [0, -1], [-1, -1],
+            [0, -2], [-1, -2]
+        ]
+        # x is -1 to 0, y is 0 to -2
+        TOP_LEFT_OFFSETS_VERTIC_ADJ_CELL = [
+            [0, 0], [-1, 0], [-2, 0]
+            [0, -1], [-1, -1], [-2, -1]
+        ]
         # count S and E walls. Do 'subtract', otherwise I have to split into which walls to check...
         # Gemini suggests checking S and E separately
         x, y = coords
-        for offset_x, offset_y in OFFSET_LIST:
-            x + offset_x, y + offset_y
+        for offset_x, offset_y in OFFSET_LIST: # each grid
+            grid_top_left: tuple[int, int] = x + offset_x, y + offset_y # does this packing work w arithmetic?
+            grid_bot_right: tuple[int, int] = (
+                grid_top_left[0] + 2, grid_top_left[1] + 2
+                )
+            if (
+                not self.cell_within_grid(grid_top_left) 
+                or not self.cell_within_grid(grid_bot_right)
+            ):
+                continue
+            for col in range(grid_top_left[0], grid_top_left[0] + 2): # must specify start pt!
+                for row in range(grid_top_left[1], grid_top_left[1] + 2):
+                    cell = self._grid[row][col] # shd be correct indexing
 
-
+                    if row < (grid_top_left[1] + 2):
+                        if (cell >> Directions.S & 1):
+                            break # but this goes to col checking, not next grid
         
 
         # Check only internal walls? Cells to check E, cells to check S
@@ -189,14 +203,11 @@ class MazeGen():
         
 
         # for each grid
-            internal_walls: int = 0
             # for cells in target grid in first 2 cols
                 if (cell >> Directions.E & 1):  # will this detect last bit 1? Or must put & 1?
-                    internal_walls += 1
                     break # move to next grid, not next cell
             # for cells in target grid in first 2 rows
                 if (cell >> Directions.S & 1):
-                    internal_walls += 1
                     break
             # how do I make this pretend that the target wall was knocked down? 
                     
