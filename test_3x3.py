@@ -1,8 +1,6 @@
 from main import Directions, MazeGen, print_maze
 
-def test_3x3():
-
-
+def test_single_3x3():
     a: MazeGen = MazeGen(15, 15, (0, 0), (0, 1), 13)
 
     # Check single-grid fx returns False for out of bounds grid
@@ -41,35 +39,7 @@ def test_3x3():
     ]
     assert empty_9._check_open_3x3_created((0, 0), (0, 0), (1, 2), Directions.E) == True
     
+def test_all_3x3s():
     
-    
-    # a: MazeGen = MazeGen(15, 15, (0, 0), (0, 1), 13)
 
-    # # Check single-grid fx returns False for out of bounds grid,
-    # # grid with walls
-    # # Visually checked below, correctly prints 9 coords
-    # # To update fx call below with new required parameters
-    # assert a._check_open_3x3_created((0, 0), (0, -2)) == False
-    # assert a._check_open_3x3_created((2, 2), (0, -2)) == False
-
-    # # Check true for empty maze
-    # empty_9 = MazeGen(3, 3, (0, 0), (0, 1), 25)
-    # empty_9._grid = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
-    # print_maze(empty_9._grid)
-    # assert empty_9._check_open_3x3_created((0, 0), (0, 0)) == True
-
-    # # Add external wall, doesn't change
-    # # Bottom left cell south wall, top right east wall
-    # empty_9._grid = [[0, 0, 2], [0, 0, 0], [4, 0, 0]]
-    # assert empty_9._check_open_3x3_created((0, 0), (0, 0)) == True
-    # print_maze(empty_9._grid)
-
-    # # Add internal wall, changes
-    # empty_9._grid = [[0, 0, 2], [0, 0, 0], [4, 2, 8]]
-    # assert empty_9._check_open_3x3_created((0, 0), (0, 0)) == False
-    # print_maze(empty_9._grid)
-
-
-    # To test
     # Goes through all the possible 3x3 grids
-    # Ignores the wall which is proposed to be knocked down. N, E, W, S

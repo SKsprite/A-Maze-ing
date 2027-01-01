@@ -9,9 +9,11 @@ class Directions(IntEnum):
     W = 3
 
     def find_opp_dir(self) -> "Directions": # fw ref
+        """Finds opposite direction"""
         return ((self.value + 2) % 4)
 
     def find_adj_cell_coords(self, coords: tuple[int, int]) -> tuple[int, int]:
+        """Finds coordinates of adjacent cell in specified direction"""
         x, y = coords
         if self == Directions.N:
             return x, y - 1
@@ -24,12 +26,7 @@ class Directions(IntEnum):
 
     
 class MazeGen():
-    CARD: dict[str, int] = {
-        "N": 0,
-        "E": 1,
-        "S": 2,
-        "W": 3
-    }
+
 
     def __init__(self, columns: int, rows: int, entry: tuple[int, int], 
                  exit: tuple[int, int], seed: int=None) -> None:
@@ -49,12 +46,17 @@ class MazeGen():
     # Check entry and exit values too
     
     def cell_within_grid(self, coords: tuple[int, int]) -> bool:
-        x, y = coords  # is this how to do unpacking?
+        """Checks if specified cell is within the maze boundaries"""
+        x, y = coords
         if x < 0 or x >= self._columns or y < 0 or y >= self._rows:
             return False
         return True
 
     def clear_wall(self, coords: tuple[int, int], dirn: Directions) -> bool:
+        """Clears wall of specified cell in specified direction, and wall
+        of adjacent cell. Returns False if clearing failed, i.e. clearing
+        wall would open an external wall or a cell that should stay closed,
+        or invalid direction given"""
         if not isinstance(dirn, Directions):
             return False
         adj_cell_coords: tuple[int, int] = dirn.find_adj_cell_coords(coords)
@@ -78,12 +80,15 @@ class MazeGen():
             print()
         
     def find_valid_dir(self, coords: tuple[int, int]) -> list[Directions]:
+        """Returns a list of all valid directions to go from a specified cell.
+        Invalid directions include those which open external walls or cells
+        which must stay closed"""
         valid_dirns = []
         for dirn in Directions:
             pot_adj_cell = dirn.find_adj_cell_coords(coords)
             if (
                 self.cell_within_grid(pot_adj_cell)
-                and pot_adj_cell not in self._visited  # right way to do it?
+                and pot_adj_cell not in self._visited
             ):
                 valid_dirns.append(dirn)
         return valid_dirns
@@ -110,6 +115,9 @@ class MazeGen():
             self._path.append(adj_cell)
 
     def _add_42_stamp(self) -> None:
+        """Adds '42' pattern to a maze by marking some cells as cells which
+        must remain closed. Raises ValueError if the maze is too small for
+        the pattern, or if the specified entry/exit is inside the pattern"""
         pattern_width = 7
         pattern_height = 5
         if self._columns < pattern_width or self._rows < pattern_height:
