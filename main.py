@@ -183,7 +183,7 @@ class MazeGen():
         for offset_coords in OFFSET_LIST: # each grid
             if (
                 self._check_open_3x3_created(
-                    coords, offset_coords, cell_w_wall_S_or_E, dirn
+                    nearer_top_left, offset_coords, cell_w_wall_S_or_E, dirn
                     )
             ) == True:
                 return True
@@ -194,7 +194,7 @@ class MazeGen():
             coords: tuple[int, int],
             offset_coords: tuple[int, int],
             cell_w_wall_S_or_E: tuple[int, int],
-            dirn: Directions # how to pass this...? 
+            dirn: Directions
             ) -> bool:
         """Check if clearing the target cell's wall in the specified direction
         would create a 3x3 open area within a single 3x3 grid. The 3x3 grid is 
@@ -217,11 +217,15 @@ class MazeGen():
                 if (
                     row < (grid_top_left[1] + 2)
                     and (cell >> Directions.S & 1) #non-zero. cfm if htis works
+                    and not (cell == cell_w_wall_S_or_E 
+                             and dirn is Directions.S)
                 ):
                     return False
                 if (
                     col < (grid_top_left[0] + 2)
                     and (cell >> Directions.E & 1)
+                    adn not (cell == cell_w_wall_S_or_E 
+                             and dirn is Directions.E)
                 ):
                     return False
         return True
